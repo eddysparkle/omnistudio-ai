@@ -1,753 +1,319 @@
 /* =========================================================
 OMNISTUDIO AI
 Universal Creative Operating System
-Frontend Application Logic
-Version: 1.0.0
-
-IMPORTANT:
-This frontend currently provides interface interactions.
-Actual AI generation requires backend API integration.
+Frontend Application
+Compatible with the existing index.html
 ========================================================= */
 
 "use strict";
 
 /* =========================================================
-
-1. APPLICATION CONFIGURATION
-   ========================================================= */
+CONFIGURATION
+========================================================= */
 
 const OMNISTUDIO = {
 name: "OMNISTUDIO AI",
-version: "1.0.0",
+version: "2.0.0",
 tagline: "One Platform. Unlimited Possibilities.",
-
 storage: {
 projects: "omnistudio_projects",
 preferences: "omnistudio_preferences"
-},
-
-studios: [
-{
-id: "overview",
-name: "Overview",
-type: "navigation"
-},
-{
-id: "universal-creation",
-name: "Universal Creation",
-type: "navigation"
-},
-{
-id: "image-studio",
-name: "Image Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "video-studio",
-name: "Video Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "3d-studio",
-name: "3D Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "film-studio",
-name: "Film Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "character-studio",
-name: "Character Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "voice-studio",
-name: "Voice Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "music-studio",
-name: "Music Studio",
-type: "studio",
-status: "planned"
-},
-{
-id: "model-arena",
-name: "Model Arena",
-type: "studio",
-status: "planned"
-},
-{
-id: "my-projects",
-name: "My Projects",
-type: "navigation"
-},
-{
-id: "settings",
-name: "Settings",
-type: "navigation"
 }
-]
 };
-
-/* =========================================================
-2. APPLICATION STATE
-========================================================= */
 
 const AppState = {
-activeStudio: "overview",
-selectedCreationType: "image",
-prompt: "",
+activePage: "Overview",
+selectedCreationType: "Image",
 projects: [],
-isGenerating: false,
-initialized: false
+isGenerating: false
 };
 
 /* =========================================================
-3. DOM UTILITIES
+DOM UTILITIES
 ========================================================= */
 
 const DOM = {
-
 get(selector, parent = document) {
 return parent.querySelector(selector);
 },
 
 getAll(selector, parent = document) {
 return Array.from(parent.querySelectorAll(selector));
-},
-
-create(tag, className, content = "") {
-const element = document.createElement(tag);
-
-if (className) {
-  element.className = className;
 }
-
-if (content) {
-  element.textContent = content;
-}
-
-return element;
-
-},
-
-notify(message, type = "info") {
-Notifications.show(message, type);
-}
-
 };
 
 /* =========================================================
-4. LOCAL STORAGE MANAGEMENT
+STORAGE
 ========================================================= */
 
 const StorageManager = {
-
 get(key, fallback = null) {
 try {
 const value = localStorage.getItem(key);
-
-  return value ? JSON.parse(value) : fallback;
-
+return value ? JSON.parse(value) : fallback;
 } catch (error) {
-  console.error("Storage read error:", error);
-  return fallback;
+console.error("Storage read error:", error);
+return fallback;
 }
-
 },
 
 set(key, value) {
 try {
-localStorage.setItem(
-key,
-JSON.stringify(value)
-);
-
-  return true;
-
+localStorage.setItem(key, JSON.stringify(value));
+return true;
 } catch (error) {
-  console.error("Storage write error:", error);
-
-  DOM.notify(
-    "Unable to save data on this device.",
-    "error"
-  );
-
-  return false;
+console.error("Storage write error:", error);
+return false;
 }
-
-},
-
-remove(key) {
-localStorage.removeItem(key);
 }
-
 };
 
 /* =========================================================
-5. NOTIFICATION SYSTEM
+NOTIFICATIONS
 ========================================================= */
 
 const Notifications = {
-
 show(message, type = "info") {
-
 let container = DOM.get("#notification-container");
 
 if (!container) {
-
-  container = DOM.create(
-    "div",
-    "notification-container"
-  );
-
+  container = document.createElement("div");
   container.id = "notification-container";
-
-  container.style.cssText = `
-    position:fixed;
-    top:20px;
-    right:20px;
-    z-index:9999;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    max-width:min(360px, calc(100vw - 40px));
-  `;
-
+  container.className = "notification-container";
   document.body.appendChild(container);
 }
 
-const notification = DOM.create(
-  "div",
-  "app-notification"
-);
-
-const colors = {
-  success: "#34d399",
-  error: "#f87171",
-  warning: "#fbbf24",
-  info: "#a78bfa"
-};
-
-notification.style.cssText = `
-  padding:14px 17px;
-  background:#171925;
-  border:1px solid ${colors[type] || colors.info};
-  border-radius:12px;
-  color:#f5f5fa;
-  font-size:13px;
-  line-height:1.5;
-  box-shadow:0 12px 35px rgba(0,0,0,.35);
-  animation:omniNotificationIn .25s ease;
-`;
-
+const notification = document.createElement("div");
+notification.className = `app-notification ${type}`;
 notification.textContent = message;
 
 container.appendChild(notification);
 
+requestAnimationFrame(() => {
+  notification.classList.add("show");
+});
+
 setTimeout(() => {
-  notification.style.opacity = "0";
-  notification.style.transform = "translateY(-8px)";
+  notification.classList.remove("show");
 
-  setTimeout(() => notification.remove(), 250);
-
+  setTimeout(() => notification.remove(), 300);
 }, 3500);
 
 }
-
 };
 
 /* =========================================================
-6. DYNAMIC STYLES
-========================================================= */
-
-function installDynamicStyles() {
-
-if (DOM.get("#omnistudio-dynamic-styles")) {
-return;
-}
-
-const style = document.createElement("style");
-
-style.id = "omnistudio-dynamic-styles";
-
-style.textContent = `
-
-@keyframes omniNotificationIn {
-  from {
-    opacity:0;
-    transform:translateY(-10px);
-  }
-
-  to {
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-
-.nav-item:focus-visible,
-.creation-type:focus-visible {
-  outline:2px solid #a78bfa;
-  outline-offset:3px;
-}
-
-.app-notification {
-  transition:opacity .25s ease, transform .25s ease;
-}
-
-.studio-card {
-  cursor:pointer;
-}
-
-.studio-card:focus-visible {
-  outline:2px solid #a78bfa;
-  outline-offset:3px;
-}
-
-.project-item {
-  padding:15px;
-  border:1px solid rgba(255,255,255,.08);
-  border-radius:12px;
-  background:#11131c;
-}
-
-.project-item h4 {
-  margin-bottom:5px;
-  color:#f5f5fa;
-}
-
-.project-item p {
-  color:#a0a2b5;
-  font-size:11px;
-}
-
-.mobile-menu-button {
-  display:none;
-  width:38px;
-  height:38px;
-  border:1px solid rgba(255,255,255,.1);
-  border-radius:9px;
-  background:#151722;
-  color:white;
-  font-size:19px;
-}
-
-@media(max-width:760px) {
-  .mobile-menu-button {
-    display:flex;
-    align-items:center;
-    justify-content:center;
-  }
-
-  .sidebar.mobile-open {
-    width:250px;
-    min-width:250px;
-    padding:25px 16px;
-    visibility:visible;
-    overflow-y:auto;
-    box-shadow:20px 0 60px rgba(0,0,0,.5);
-  }
-}
-
-`;
-
-document.head.appendChild(style);
-
-}
-
-/* =========================================================
-7. NAVIGATION SYSTEM
+MOBILE NAVIGATION
 ========================================================= */
 
 const Navigation = {
-
 initialize() {
+const menuButton = DOM.get("#menuButton");
+const sidebar = DOM.get("#sidebar");
 
-const navItems = DOM.getAll(".nav-item");
+DOM.getAll(".nav-item[data-page], .studio-card[data-page], .upgrade-button[data-page]")
+  .forEach(button => {
+    button.addEventListener("click", () => {
+      const page = button.dataset.page;
 
-navItems.forEach((item) => {
-
-  item.addEventListener("click", () => {
-
-    const label = item.textContent
-      .replace("SOON", "")
-      .trim()
-      .toLowerCase();
-
-    this.navigate(label, item);
-
+      if (page) {
+        this.navigate(page);
+      }
+    });
   });
 
+if (!menuButton || !sidebar) {
+  console.warn("Mobile navigation elements were not found.");
+  return;
+}
+
+menuButton.setAttribute("aria-label", "Open navigation");
+menuButton.setAttribute("aria-expanded", "false");
+
+menuButton.addEventListener("click", event => {
+  event.stopPropagation();
+  this.toggleMobileMenu();
 });
 
-this.addMobileNavigation();
+document.addEventListener("click", event => {
+  const clickedSidebar = sidebar.contains(event.target);
+  const clickedButton = menuButton.contains(event.target);
+
+  if (!clickedSidebar && !clickedButton) {
+    this.closeMobileMenu();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    this.closeMobileMenu();
+  }
+});
 
 },
 
-navigate(label, selectedItem = null) {
+toggleMobileMenu() {
+const sidebar = DOM.get("#sidebar");
+const button = DOM.get("#menuButton");
 
-const normalized = label.toLowerCase();
+if (!sidebar || !button) return;
 
-const destinations = {
-  "overview": "overview",
-  "universal creation": "universal-creation",
-  "image studio": "image-studio",
-  "video studio": "video-studio",
-  "3d studio": "3d-studio",
-  "film studio": "film-studio",
-  "character studio": "character-studio",
-  "voice studio": "voice-studio",
-  "music studio": "music-studio",
-  "model arena": "model-arena",
-  "my projects": "my-projects",
-  "settings": "settings"
-};
+const opened = sidebar.classList.toggle("mobile-open");
 
-const destination = destinations[normalized];
-
-if (!destination) return;
-
-AppState.activeStudio = destination;
-
-DOM.getAll(".nav-item").forEach((item) => {
-  item.classList.remove("active");
-});
-
-if (selectedItem) {
-  selectedItem.classList.add("active");
-}
-
-const breadcrumb = DOM.get(".breadcrumb span");
-
-if (breadcrumb) {
-  breadcrumb.textContent =
-    label.replace(/\b\w/g, letter => letter.toUpperCase());
-}
-
-const sections = {
-  "overview": ".hero-section",
-  "universal-creation": ".creation-panel",
-  "my-projects": ".empty-projects",
-  "settings": ".app-footer"
-};
-
-if (
-  destination === "overview" ||
-  destination === "universal-creation" ||
-  destination === "my-projects" ||
-  destination === "settings"
-) {
-
-  const target = DOM.get(sections[destination]);
-
-  if (target) {
-    target.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-  }
-
-} else {
-
-  const studio = OMNISTUDIO.studios.find(
-    item => item.id === destination
-  );
-
-  if (studio) {
-
-    DOM.notify(
-      `${studio.name} is part of the OMNISTUDIO development roadmap. Its generation engine has not been connected yet.`,
-      "info"
-    );
-
-  }
-
-}
-
-this.closeMobileMenu();
-
-},
-
-addMobileNavigation() {
-
-const header = DOM.get(".top-header");
-
-const sidebar = DOM.get(".sidebar");
-
-if (!header || !sidebar) return;
-
-const button = DOM.create(
-  "button",
-  "mobile-menu-button",
-  "☰"
+button.setAttribute("aria-expanded", String(opened));
+button.setAttribute(
+  "aria-label",
+  opened ? "Close navigation" : "Open navigation"
 );
 
-button.type = "button";
-button.setAttribute("aria-label", "Open navigation");
-button.setAttribute("aria-expanded", "false");
-
-header.prepend(button);
-
-button.addEventListener("click", () => {
-
-  const opened = sidebar.classList.toggle("mobile-open");
-
-  button.setAttribute(
-    "aria-expanded",
-    String(opened)
-  );
-
-});
+button.textContent = opened ? "✕" : "☰";
 
 },
 
 closeMobileMenu() {
-
-const sidebar = DOM.get(".sidebar");
+const sidebar = DOM.get("#sidebar");
+const button = DOM.get("#menuButton");
 
 if (sidebar) {
   sidebar.classList.remove("mobile-open");
 }
 
-const button = DOM.get(".mobile-menu-button");
-
 if (button) {
   button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-label", "Open navigation");
+  button.textContent = "☰";
 }
-
-}
-
-};
-
-/* =========================================================
-8. CREATION TYPE SELECTOR
-========================================================= */
-
-const CreationSelector = {
-
-initialize() {
-
-const buttons = DOM.getAll(".creation-type");
-
-buttons.forEach((button) => {
-
-  button.addEventListener("click", () => {
-
-    const type = button.textContent
-      .trim()
-      .toLowerCase();
-
-    this.select(type, button);
-
-  });
-
-});
 
 },
 
-select(type, selectedButton = null) {
+navigate(page) {
+AppState.activePage = page;
 
-const supportedTypes = [
-  "image",
-  "video",
-  "3d",
-  "film"
-];
+const currentPage = DOM.get("#currentPage");
 
-if (!supportedTypes.includes(type)) {
+if (currentPage) {
+  currentPage.textContent = page;
+}
+
+DOM.getAll(".nav-item").forEach(item => {
+  item.classList.toggle(
+    "active",
+    item.dataset.page === page
+  );
+});
+
+this.closeMobileMenu();
+
+if (page === "Overview") {
+  window.scrollTo({ top: 0, behavior: "smooth" });
   return;
 }
 
+if (page === "Universal Creation") {
+  DOM.get(".creation-panel")?.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+  return;
+}
+
+if (page === "My Projects") {
+  DOM.get(".projects-section")?.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+  return;
+}
+
+if (page === "Plans") {
+  Notifications.show(
+    "Plans and subscription options are being prepared.",
+    "info"
+  );
+  return;
+}
+
+Notifications.show(
+  `${page} is part of the OMNISTUDIO creative roadmap.`,
+  "info"
+);
+
+}
+};
+
+/* =========================================================
+CREATION WORKSPACE
+========================================================= */
+
+const CreationManager = {
+initialize() {
+const typeButtons = DOM.getAll(".creation-types button[data-type]");
+
+typeButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    this.selectType(button.dataset.type);
+  });
+});
+
+const createButton = DOM.get("#createButton");
+
+if (createButton) {
+  createButton.addEventListener("click", () => {
+    this.prepareCreation();
+  });
+}
+
+const prompt = DOM.get("#creationPrompt");
+
+if (prompt) {
+  prompt.addEventListener("input", () => {
+    AppState.prompt = prompt.value;
+  });
+}
+
+},
+
+selectType(type) {
 AppState.selectedCreationType = type;
 
-DOM.getAll(".creation-type").forEach((button) => {
-  button.classList.remove("active");
-});
-
-if (selectedButton) {
-  selectedButton.classList.add("active");
-}
-
-const textarea = DOM.get(".prompt-area");
-
-if (textarea) {
-
-  const placeholders = {
-    image:
-      "Describe the image you want to create. Include style, lighting, composition and details...",
-
-    video:
-      "Describe your cinematic video. Include the scene, movement, camera angle and atmosphere...",
-
-    "3d":
-      "Describe the 3D object, environment or character you want to create...",
-
-    film:
-      "Describe your film concept, characters, setting, story and cinematic direction..."
-  };
-
-  textarea.placeholder = placeholders[type];
-
-}
-
-}
-
-};
-
-/* =========================================================
-9. PROMPT MANAGEMENT
-========================================================= */
-
-const PromptManager = {
-
-initialize() {
-
-const textarea = DOM.get(".prompt-area");
-
-if (!textarea) return;
-
-textarea.addEventListener("input", () => {
-
-  AppState.prompt = textarea.value;
-
-});
-
-const submitButton = this.findCreateButton();
-
-if (submitButton) {
-
-  submitButton.addEventListener("click", () => {
-
-    this.submit();
-
-  });
-
-}
-
-textarea.addEventListener("keydown", (event) => {
-
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    event.key === "Enter"
-  ) {
-
-    event.preventDefault();
-
-    this.submit();
-
-  }
-
-});
-
-},
-
-findCreateButton() {
-
-const buttons = DOM.getAll("button");
-
-return buttons.find(button => {
-
-  const text = button.textContent
-    .trim()
-    .toLowerCase();
-
-  return (
-    text.includes("generate") ||
-    text.includes("create")
+DOM.getAll(".creation-types button").forEach(button => {
+  button.classList.toggle(
+    "selected",
+    button.dataset.type === type
   );
-
 });
+
+Notifications.show(`${type} creation selected.`, "success");
 
 },
 
-submit() {
+prepareCreation() {
+const prompt = DOM.get("#creationPrompt");
+const feedback = DOM.get("#promptFeedback");
+const createButton = DOM.get("#createButton");
 
-const textarea = DOM.get(".prompt-area");
+const description = prompt?.value.trim() || "";
 
-if (!textarea) return;
-
-const prompt = textarea.value.trim();
-
-if (!prompt) {
-
-  DOM.notify(
-    "Please describe what you want OMNISTUDIO AI to create.",
+if (!description) {
+  Notifications.show(
+    "Describe your creative idea before continuing.",
     "warning"
   );
 
-  textarea.focus();
-
+  prompt?.focus();
   return;
 }
 
-if (prompt.length < 5) {
+if (AppState.isGenerating) return;
 
-  DOM.notify(
-    "Please provide a more detailed creative prompt.",
-    "warning"
-  );
-
-  return;
-}
-
-AppState.prompt = prompt;
-
-ProjectManager.savePrompt(
-  prompt,
-  AppState.selectedCreationType
-);
-
-DOM.notify(
-  "Your creative brief has been saved locally. AI generation will become available after the generation backend is connected.",
-  "success"
-);
-
-}
-
-};
-
-/* =========================================================
-10. PROJECT MANAGEMENT
-========================================================= */
-
-const ProjectManager = {
-
-initialize() {
-
-AppState.projects = StorageManager.get(
-  OMNISTUDIO.storage.projects,
-  []
-);
-
-this.render();
-
-},
-
-savePrompt(prompt, type) {
+AppState.prompt = description;
 
 const project = {
-
-  id: this.createId(),
-
-  title: this.createTitle(prompt),
-
-  prompt: prompt,
-
-  type: type,
-
-  status: "Draft",
-
-  createdAt: new Date().toISOString()
-
+  id: `project_${Date.now()}`,
+  type: AppState.selectedCreationType,
+  prompt: description,
+  createdAt: new Date().toISOString(),
+  status: "draft"
 };
 
 AppState.projects.unshift(project);
@@ -757,372 +323,158 @@ StorageManager.set(
   AppState.projects
 );
 
-this.render();
+if (feedback) {
+  feedback.hidden = false;
+  feedback.textContent =
+    `${AppState.selectedCreationType} idea saved to your workspace. ` +
+    "AI generation will become available when a generation provider is connected.";
+}
 
-return project;
+if (createButton) {
+  createButton.textContent = "Idea Saved ✓";
 
-},
+  setTimeout(() => {
+    createButton.textContent = "Shape My Idea →";
+  }, 2500);
+}
 
-createId() {
+ProjectsManager.render();
 
-return (
-  "omni-" +
-  Date.now().toString(36) +
-  "-" +
-  Math.random().toString(36).slice(2, 8)
+Notifications.show(
+  "Your creative idea has been saved.",
+  "success"
 );
 
-},
+}
+};
 
-createTitle(prompt) {
+/* =========================================================
+PROJECT MANAGEMENT
+========================================================= */
 
-const words = prompt.split(/\s+/);
+const ProjectsManager = {
+initialize() {
+const stored = StorageManager.get(
+OMNISTUDIO.storage.projects,
+[]
+);
 
-return words.slice(0, 6).join(" ") +
-  (words.length > 6 ? "..." : "");
+AppState.projects = Array.isArray(stored) ? stored : [];
+
+this.render();
 
 },
 
 render() {
-
 const container = DOM.get(".projects-grid");
 
 if (!container) return;
 
 container.innerHTML = "";
 
-if (AppState.projects.length === 0) {
+if (!AppState.projects.length) {
+  const empty = document.createElement("div");
+  empty.className = "empty-projects";
+  empty.textContent = "Your creative projects will appear here.";
 
-  const empty = DOM.get(".empty-projects");
-
-  if (empty) {
-    empty.style.display = "block";
-  }
-
+  container.appendChild(empty);
   return;
 }
 
-const empty = DOM.get(".empty-projects");
+AppState.projects.forEach(project => {
+  const card = document.createElement("article");
+  card.className = "project-item";
 
-if (empty) {
-  empty.style.display = "none";
-}
+  const title = document.createElement("h4");
+  title.textContent = `${project.type} Project`;
 
-AppState.projects.slice(0, 12).forEach((project) => {
+  const description = document.createElement("p");
+  description.textContent = project.prompt;
 
-  const card = DOM.create(
-    "article",
-    "project-item"
-  );
+  const status = document.createElement("span");
+  status.className = "project-status";
+  status.textContent = "Draft";
 
-  const title = DOM.create(
-    "h4",
-    "",
-    project.title
-  );
-
-  const description = DOM.create(
-    "p",
-    "",
-    `${project.type.toUpperCase()} · ${project.status}`
-  );
-
-  const date = DOM.create(
-    "p",
-    "",
-    new Date(project.createdAt).toLocaleDateString()
-  );
-
-  card.append(
-    title,
-    description,
-    date
-  );
-
+  card.append(title, description, status);
   container.appendChild(card);
-
 });
 
-},
-
-deleteProject(id) {
-
-AppState.projects = AppState.projects.filter(
-  project => project.id !== id
-);
-
-StorageManager.set(
-  OMNISTUDIO.storage.projects,
-  AppState.projects
-);
-
-this.render();
-
 }
-
 };
 
 /* =========================================================
-11. STUDIO CARD INTERACTIONS
+CREATIVE STUDIO CARDS
 ========================================================= */
 
 const StudioManager = {
-
 initialize() {
-
-const cards = DOM.getAll(".studio-card");
-
-cards.forEach((card) => {
-
-  card.setAttribute("tabindex", "0");
-  card.setAttribute("role", "button");
-
-  const title = DOM.get("h3", card);
-
-  if (!title) return;
-
-  const studioName = title.textContent.trim();
-
-  card.setAttribute(
-    "aria-label",
-    `Open ${studioName}`
-  );
-
-  card.addEventListener("click", () => {
-
-    Navigation.navigate(studioName);
-
-  });
-
-  card.addEventListener("keydown", (event) => {
-
-    if (
-      event.key === "Enter" ||
-      event.key === " "
-    ) {
-
-      event.preventDefault();
-
-      Navigation.navigate(studioName);
-
-    }
-
-  });
-
-});
-
+DOM.getAll(".studio-card").forEach(card => {
+card.addEventListener("keydown", event => {
+if (event.key === "Enter" || event.key === " ") {
+event.preventDefault();
+card.click();
 }
-
+});
+});
+}
 };
 
 /* =========================================================
-12. HEADER ACTIONS
+HEADER
 ========================================================= */
 
 const HeaderManager = {
-
 initialize() {
+const upgradeButton = DOM.get(".upgrade-button");
 
-const buttons = DOM.getAll(".top-header button, .top-header a");
-
-buttons.forEach((button) => {
-
-  const text = button.textContent
-    .trim()
-    .toLowerCase();
-
-  if (text.includes("plan")) {
-
-    button.addEventListener("click", () => {
-
-      DOM.notify(
-        "OMNISTUDIO subscription plans will be introduced after AI provider costs and generation credits are configured.",
-        "info"
-      );
-
-    });
-
-  }
-
-});
-
+if (upgradeButton) {
+  upgradeButton.addEventListener("click", () => {
+    Navigation.navigate("Plans");
+  });
 }
 
+}
 };
 
 /* =========================================================
-13. PREFERENCES
+APPLICATION INITIALIZATION
 ========================================================= */
 
-const Preferences = {
-
+const App = {
 initialize() {
-
-const saved = StorageManager.get(
-  OMNISTUDIO.storage.preferences,
-  {}
-);
-
-this.settings = saved;
-
-},
-
-save(name, value) {
-
-this.settings[name] = value;
-
-StorageManager.set(
-  OMNISTUDIO.storage.preferences,
-  this.settings
-);
-
+if (document.documentElement.dataset.omniInitialized === "true") {
+return;
 }
 
-};
-
-/* =========================================================
-14. KEYBOARD SHORTCUTS
-========================================================= */
-
-const KeyboardShortcuts = {
-
-initialize() {
-
-document.addEventListener("keydown", (event) => {
-
-  if (
-    (event.ctrlKey || event.metaKey) &&
-    event.key.toLowerCase() === "k"
-  ) {
-
-    event.preventDefault();
-
-    const textarea = DOM.get(".prompt-area");
-
-    if (textarea) {
-      textarea.focus();
-    }
-
-  }
-
-  if (event.key === "Escape") {
-
-    Navigation.closeMobileMenu();
-
-  }
-
-});
-
-}
-
-};
-
-/* =========================================================
-15. APPLICATION HEALTH INFORMATION
-========================================================= */
-
-const SystemInformation = {
-
-getStatus() {
-
-return {
-
-  application: OMNISTUDIO.name,
-
-  version: OMNISTUDIO.version,
-
-  frontend: "Operational",
-
-  storage: "Browser Local Storage",
-
-  imageGeneration: "Not connected",
-
-  videoGeneration: "Not connected",
-
-  threeDGeneration: "Not connected",
-
-  filmProduction: "Not connected",
-
-  backend: "Pending integration"
-
-};
-
-},
-
-log() {
-
-console.info(
-  "%c OMNISTUDIO AI ",
-  "background:linear-gradient(135deg,#8b5cf6,#3b82f6);color:white;padding:8px 14px;border-radius:6px;font-weight:bold;font-size:14px;"
-);
-
-console.info(
-  "Version:",
-  OMNISTUDIO.version
-);
-
-console.info(
-  "System status:",
-  this.getStatus()
-);
-
-}
-
-};
-
-/* =========================================================
-16. APPLICATION INITIALIZATION
-========================================================= */
-
-function initializeOMNISTUDIO() {
-
-if (AppState.initialized) return;
-
-installDynamicStyles();
-
-Preferences.initialize();
-
-ProjectManager.initialize();
+document.documentElement.dataset.omniInitialized = "true";
 
 Navigation.initialize();
-
-CreationSelector.initialize();
-
-PromptManager.initialize();
-
+CreationManager.initialize();
+ProjectsManager.initialize();
 StudioManager.initialize();
-
 HeaderManager.initialize();
 
-KeyboardShortcuts.initialize();
+const year = DOM.get("#currentYear");
 
-SystemInformation.log();
-
-AppState.initialized = true;
+if (year) {
+  year.textContent = new Date().getFullYear();
+}
 
 console.info(
-"OMNISTUDIO AI frontend initialized successfully."
+  `${OMNISTUDIO.name} v${OMNISTUDIO.version} initialized.`
 );
 
 }
+};
 
 /* =========================================================
-17. START APPLICATION
+START APPLICATION
 ========================================================= */
 
 if (document.readyState === "loading") {
-
-document.addEventListener(
-"DOMContentLoaded",
-initializeOMNISTUDIO
-);
-
+document.addEventListener("DOMContentLoaded", () => {
+App.initialize();
+});
 } else {
-
-initializeOMNISTUDIO();
-
+App.initialize();
 }
-
-/* =========================================================
-END OF OMNISTUDIO AI FRONTEND
-========================================================= */
