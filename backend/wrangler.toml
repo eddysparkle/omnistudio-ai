@@ -6,3 +6,8 @@ workers_dev = true
 [vars]
 ENVIRONMENT = "production"
 ALLOWED_ORIGINS = "https://eddysparkle.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "omnistudio-ai-db"
+database_id = "c3818cf0-f407-4b6d-8cda-dcf50514931a"
