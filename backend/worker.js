@@ -667,8 +667,15 @@ async function generateVideo(data, env) {
       videoUrl
     });
 
-  } catch (error) {
-    console.error("WAN 3.0 GENERATION FAILED:", error);
+} catch (error) {
+    console.error("WAN 3.0 GENERATION FAILED:", {
+        name: error?.name || "UnknownError",
+        message: error?.message || String(error),
+        code: error?.code || null,
+        status: error?.status || error?.statusCode || null,
+        cause: error?.cause?.message || null,
+        stack: error?.stack || null
+    });
 
     return errorResponse(
       "Video generation failed. Please check the provider response and try again.",
