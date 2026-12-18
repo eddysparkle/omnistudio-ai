@@ -612,7 +612,7 @@ return errorResponse(
 async function routeRequest(request, env) {
 const url = new URL(request.url);
 
-const path = url.pathname.replace(//+$/, "") || "/";
+const path = url.pathname.replace(/\/+$/, "") || "/";
 
 const method = request.method.toUpperCase();
 
