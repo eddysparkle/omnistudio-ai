@@ -1,6 +1,6 @@
 name: Deploy OMNISTUDIO AI Frontend
 
-on:
+'on':
 push:
 branches:
 - main
@@ -14,10 +14,9 @@ id-token: write
 jobs:
 deploy:
 runs-on: ubuntu-latest
-
 steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+- name: Checkout repository
+uses: actions/checkout@v4
 
   - name: Configure Pages
     uses: actions/configure-pages@v5
