@@ -1,0 +1,428 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090e">
+  <meta name="description" content="OMNISTUDIO AI — One platform for AI creativity, cinematic filmmaking, 3D creation and intelligent production.">
+  <title>OMNISTUDIO AI — Creative Universe</title>  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">  <link rel="stylesheet" href="styles.css">
+</head><body><div class="app">  <!-- SIDEBAR -->  <aside class="sidebar" id="sidebar"><a href="#" class="brand">
+  <span class="brand-icon">O</span>
+  <span>
+    <strong>OMNI<span>STUDIO</span></strong>
+    <small>AI CREATIVE UNIVERSE</small>
+  </span>
+</a>
+
+<div class="workspace">
+  <div class="workspace-avatar">O</div>
+  <div>
+    <strong>Personal Workspace</strong>
+    <small>Creator Account</small>
+  </div>
+  <span class="arrow">⌄</span>
+</div>
+
+<div class="nav-heading">CREATIVE WORKSPACE</div>
+
+<nav class="navigation">
+
+  <button class="nav-item active" data-page="Overview">
+    <span>⌂</span> Overview
+  </button>
+
+  <button class="nav-item" data-page="Universal Creation">
+    <span>✧</span> Universal Creation
+  </button>
+
+  <div class="nav-heading">AI STUDIOS</div>
+
+  <button class="nav-item" data-page="Image Studio">
+    <span>▧</span> Image Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Video Studio">
+    <span>▶</span> Video Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="3D Studio">
+    <span>◇</span> 3D Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Film Studio">
+    <span>▤</span> Film Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Character Studio">
+    <span>♙</span> Character Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Voice Studio">
+    <span>♫</span> Voice Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Music Studio">
+    <span>♬</span> Music Studio
+    <small>SOON</small>
+  </button>
+
+  <button class="nav-item" data-page="Model Arena">
+    <span>✳</span> Model Arena
+    <small>SOON</small>
+  </button>
+
+</nav>
+
+<div class="sidebar-bottom">
+
+  <button class="nav-item" data-page="My Projects">
+    <span>▣</span> My Projects
+  </button>
+
+  <button class="nav-item" data-page="Settings">
+    <span>⚙</span> Settings
+  </button>
+
+  <div class="account">
+    <div class="account-avatar">E</div>
+    <div>
+      <strong>Creator Workspace</strong>
+      <small>Free access</small>
+    </div>
+  </div>
+
+</div>
+
+  </aside>  <!-- MAIN APPLICATION -->  <main class="main"><header class="topbar">
+
+  <button class="mobile-menu" id="menuButton">☰</button>
+
+  <div class="breadcrumb">
+    Workspace <span>/</span>
+    <strong id="currentPage">Overview</strong>
+  </div>
+
+  <div class="top-actions">
+    <span class="online-indicator"></span>
+    <span class="online-text">Workspace ready</span>
+    <button class="upgrade-button" data-page="Plans">
+      Explore Plans ↗
+    </button>
+  </div>
+
+</header>
+
+
+<section class="content">
+
+  <!-- WELCOME -->
+
+  <div class="welcome">
+
+    <div>
+      <div class="eyebrow">✦ YOUR CREATIVE UNIVERSE</div>
+
+      <h1 id="welcomeTitle">
+        Imagine it.<br>
+        <span>Create extraordinary.</span>
+      </h1>
+
+      <p id="welcomeDescription">
+        Your ideas deserve more than ordinary tools.
+        Welcome to the future of AI-powered creativity.
+      </p>
+    </div>
+
+    <div class="status-badge">
+      <span></span> PLATFORM FOUNDATION
+    </div>
+
+  </div>
+
+
+  <!-- UNIVERSAL CREATION -->
+
+  <section class="creation-panel">
+
+    <div class="creation-header">
+
+      <div>
+        <span class="creation-icon">✧</span>
+        <strong>Universal Creation</strong>
+      </div>
+
+      <span class="preview-label">CREATIVE WORKSPACE PREVIEW</span>
+
+    </div>
+
+    <h2>What would you like to create today?</h2>
+
+    <p>
+      Describe your imagination. From cinematic films to
+      stunning visuals and immersive 3D experiences.
+    </p>
+
+    <textarea
+      id="creationPrompt"
+      placeholder="Describe your creative vision...
+
+Example: Create a cinematic African historical film featuring a powerful ancient kingdom, realistic characters, dramatic lighting and epic camera movements."
+></textarea>
+
+    <div class="creation-controls">
+
+      <div class="creation-types">
+
+        <button data-type="Image">▧ Image</button>
+        <button data-type="Video">▶ Video</button>
+        <button data-type="3D">◇ 3D</button>
+        <button data-type="Film">▤ Film</button>
+
+      </div>
+
+      <button class="create-button" id="createButton">
+        Shape My Idea →
+      </button>
+
+    </div>
+
+    <div id="promptFeedback" class="feedback" hidden></div>
+
+  </section>
+
+
+  <!-- CREATIVE STUDIOS -->
+
+  <div class="section-heading">
+
+    <div>
+      <h2>Explore Creative Studios</h2>
+      <p>Everything you need to bring your imagination to life.</p>
+    </div>
+
+    <span>08 STUDIOS</span>
+
+  </div>
+
+
+  <div class="studio-grid">
+
+    <button class="studio-card" data-page="Image Studio">
+
+      <div class="studio-icon purple">▧</div>
+
+      <small>VISUAL INTELLIGENCE</small>
+
+      <h3>Image Studio</h3>
+
+      <p>
+        Create professional images, artwork,
+        product visuals and digital illustrations.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Video Studio">
+
+      <div class="studio-icon blue">▶</div>
+
+      <small>CINEMATIC GENERATION</small>
+
+      <h3>Video Studio</h3>
+
+      <p>
+        Transform text and images into
+        cinematic video productions.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="3D Studio">
+
+      <div class="studio-icon cyan">◇</div>
+
+      <small>SPATIAL INTELLIGENCE</small>
+
+      <h3>3D Studio</h3>
+
+      <p>
+        Create, explore and manipulate
+        interactive 3D objects and environments.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Film Studio">
+
+      <div class="studio-icon gold">▤</div>
+
+      <small>PROFESSIONAL FILMMAKING</small>
+
+      <h3>Film Studio</h3>
+
+      <p>
+        Develop screenplays, storyboards,
+        scenes and complete cinematic productions.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Character Studio">
+
+      <div class="studio-icon pink">♙</div>
+
+      <small>CHARACTER INTELLIGENCE</small>
+
+      <h3>Character Studio</h3>
+
+      <p>
+        Create realistic digital characters,
+        avatars and consistent identities.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Voice Studio">
+
+      <div class="studio-icon green">♫</div>
+
+      <small>VOICE GENERATION</small>
+
+      <h3>Voice Studio</h3>
+
+      <p>
+        Generate narration, character dialogue
+        and multilingual voiceovers.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Music Studio">
+
+      <div class="studio-icon orange">♬</div>
+
+      <small>AUDIO PRODUCTION</small>
+
+      <h3>Music Studio</h3>
+
+      <p>
+        Create soundtracks, background music
+        and immersive sound effects.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+
+    <button class="studio-card" data-page="Model Arena">
+
+      <div class="studio-icon violet">✳</div>
+
+      <small>AI MODEL INTELLIGENCE</small>
+
+      <h3>Model Arena</h3>
+
+      <p>
+        Compare connected AI models
+        and explore their creative capabilities.
+      </p>
+
+      <span>Explore Studio ↗</span>
+
+    </button>
+
+  </div>
+
+
+  <!-- FILM STUDIO FEATURE -->
+
+  <section class="film-feature">
+
+    <div class="film-copy">
+
+      <span class="film-tag">THE FUTURE OF FILMMAKING</span>
+
+      <h2>Your imagination.<br>
+      <span>Your own film studio.</span></h2>
+
+      <p>
+        From the first screenplay to the final cinematic frame,
+        we're building an environment where creators can
+        develop entire film productions with AI.
+      </p>
+
+      <button data-page="Film Studio">
+        Explore Film Studio →
+      </button>
+
+    </div>
+
+    <div class="film-visual">
+      <div class="film-orbit orbit-one"></div>
+      <div class="film-orbit orbit-two"></div>
+      <div class="film-core">OMNI</div>
+      <span class="visual-label">CREATIVE INTELLIGENCE</span>
+    </div>
+
+  </section>
+
+
+  <!-- PROJECTS -->
+
+  <section class="projects-section">
+
+    <div class="section-heading">
+      <div>
+        <h2>Your Creative Projects</h2>
+        <p>Your productions and saved creations will appear here.</p>
+      </div>
+    </div>
+
+    <div class="empty-projects">
+      <div>▱</div>
+      <h3>Your next masterpiece starts here.</h3>
+      <p>
+        Create your first project when the generation
+        engines become available.
+      </p>
+    </div>
+
+  </section>
+
+
+  <footer>
+    <strong>OMNISTUDIO AI</strong>
+    <span>One Platform. Unlimited Possibilities.</span>
+    <span>© 2026 OMNISTUDIO AI</span>
+  </footer>
+
+</section>
+
+  </main></div><script src="app.js"></script></body>
+</html>
