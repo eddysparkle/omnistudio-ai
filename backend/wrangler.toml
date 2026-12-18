@@ -1,0 +1,30 @@
+name = "omnistudio-ai-api"
+main = "worker.js"
+compatibility_date = "2026-12-18"
+workers_dev = true
+
+[vars]
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://eddysparkle.github.io"
+
+Future D1 database binding:
+
+Add this only after creating the D1 database and obtaining its database_id.
+
+[[d1_databases]]
+
+binding = "DB"
+
+database_name = "omnistudio-ai"
+
+database_id = "YOUR_D1_DATABASE_ID"
+
+Future R2 storage binding:
+
+Add this only after creating the R2 bucket.
+
+[[r2_buckets]]
+
+binding = "STORAGE"
+
+bucket_name = "omnistudio-ai-storage"
