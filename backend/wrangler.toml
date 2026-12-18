@@ -11,3 +11,6 @@ ALLOWED_ORIGINS = "https://eddysparkle.github.io"
 binding = "DB"
 database_name = "omnistudio-ai-db"
 database_id = "c3818cf0-f407-4b6d-8cda-dcf50514931a"
+
+[ai]
+binding = "AI"
