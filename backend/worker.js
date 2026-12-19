@@ -2,7 +2,7 @@
    OMNISTUDIO AI
    Universal Creative Operating System
    Backend API Gateway
-   Version: 1.2.0
+   Version: 1.2.1
 
    IMPLEMENTED:
    - API gateway
@@ -14,6 +14,7 @@
    - D1 connectivity verification
    - Secured founder-only video generation
    - Alibaba Wan 3.0 integration
+   - Clear AI Gateway billing error surface
 
    PENDING:
    - Full user authentication
@@ -27,7 +28,7 @@
 
 const CONFIG = {
   name: "OMNISTUDIO AI",
-  version: "1.2.0",
+  version: "1.2.1",
   maxRequestSize: 100 * 1024,
   maxPromptLength: 2500,
 
@@ -624,6 +625,8 @@ async function generateVideo(data, env) {
   }
 
   try {
+    // Explicitly route through the default AI Gateway so Unified Billing
+    // and gateway logs are deterministic for third-party models.
     const result = await env.AI.run(
       CONFIG.video.model,
       {
@@ -631,6 +634,9 @@ async function generateVideo(data, env) {
         resolution,
         ratio,
         duration
+      },
+      {
+        gateway: { id: "default" }
       }
     );
 
@@ -667,15 +673,30 @@ async function generateVideo(data, env) {
       videoUrl
     });
 
-} catch (error) {
+  } catch (error) {
+    const msg = String(error?.message || error || "");
+    const status = error?.status || error?.statusCode || null;
+
     console.error("WAN 3.0 GENERATION FAILED:", {
-        name: error?.name || "UnknownError",
-        message: error?.message || String(error),
-        code: error?.code || null,
-        status: error?.status || error?.statusCode || null,
-        cause: error?.cause?.message || null,
-        stack: error?.stack || null
+      name: error?.name || "UnknownError",
+      message: msg,
+      code: error?.code || null,
+      status,
+      cause: error?.cause?.message || null,
+      stack: error?.stack || null
     });
+
+    // Surface billing failures clearly so the frontend can guide the operator.
+    if (
+      status === 402 ||
+      /payment_defaulted|insufficient.*balance|unified billing|payment error|payment_required/i.test(msg)
+    ) {
+      return errorResponse(
+        "Video generation blocked: AI Gateway Unified Billing has no usable prepaid credits. Load credits in the Cloudflare AI Gateway dashboard (Credits Available → Manage → Top-up), then retry.",
+        402,
+        "AI_GATEWAY_PAYMENT_REQUIRED"
+      );
+    }
 
     return errorResponse(
       "Video generation failed. Please check the provider response and try again.",
