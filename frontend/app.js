@@ -2,7 +2,7 @@
    OMNISTUDIO AI
    Universal Creative Operating System
    Frontend Application
-   Version: 3.0.0
+   Version: 3.0.1
 
    FEATURES
    - Existing navigation and workspace
@@ -27,7 +27,7 @@
 
 const OMNISTUDIO = {
   name: "OMNISTUDIO AI",
-  version: "3.0.0",
+  version: "3.0.1",
   tagline: "One Platform. Unlimited Possibilities.",
 
   api: {
@@ -398,6 +398,30 @@ const Navigation = {
       return;
     }
 
+    if (page === "Settings") {
+      Notifications.show(
+        "Settings panel is coming soon. Account and preference controls will live here.",
+        "info"
+      );
+      return;
+    }
+
+    if (page === "Image Studio" || page === "3D Studio" || page === "Film Studio" ||
+        page === "Character Studio" || page === "Voice Studio" || page === "Music Studio" ||
+        page === "Model Arena") {
+      Notifications.show(
+        `${page} is on the OMNISTUDIO roadmap. Video Studio is live now — select Video and generate.`,
+        "info"
+      );
+      // Still scroll to creation panel so the user can switch to Video immediately
+      CreationManager.selectType("Video");
+      DOM.get(".creation-panel")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+      return;
+    }
+
     Notifications.show(
       `${page} is part of the OMNISTUDIO creative roadmap.`,
       "info"
@@ -544,9 +568,7 @@ const VideoSettings = {
     return {
       resolution: DOM.get("#omniResolution")?.value || "480P",
       ratio: DOM.get("#omniRatio")?.value || "adaptive",
-      duration: Number(
-        DOM.get("#omniDuration")?.value || 5
-      )
+      duration: Number(DOM.get("#omniDuration")?.value || 5)
     };
   },
 
@@ -556,7 +578,7 @@ const VideoSettings = {
 };
 
 /* ============================================================
-   GENERATION RESULT DISPLAY
+   GENERATION DISPLAY
 ============================================================ */
 
 const GenerationDisplay = {
@@ -565,98 +587,89 @@ const GenerationDisplay = {
 
     if (!panel || DOM.get("#omniGenerationResult")) return;
 
-    const result = DOM.create("section", "omni-result");
+    const result = DOM.create("div", "omni-result");
     result.id = "omniGenerationResult";
     result.hidden = true;
 
     panel.appendChild(result);
   },
 
-  status(message, type = "info") {
-    this.initialize();
-
+  status(message, type = "progress") {
     const result = DOM.get("#omniGenerationResult");
 
     if (!result) return;
 
     result.hidden = false;
-    result.replaceChildren();
+    result.innerHTML = "";
 
-    const status = DOM.create(
+    const box = DOM.create(
       "div",
-      `omni-progress ${type === "error" ? "omni-error" : ""}`,
+      type === "error"
+        ? "omni-progress omni-error"
+        : type === "success"
+          ? "omni-progress omni-success"
+          : "omni-progress",
       message
     );
 
-    result.appendChild(status);
+    result.appendChild(box);
   },
 
-  showVideo(videoUrl, metadata) {
-    this.initialize();
-
+  showVideo(videoUrl, settings) {
     const result = DOM.get("#omniGenerationResult");
 
     if (!result) return;
 
     result.hidden = false;
-    result.replaceChildren();
+    result.innerHTML = "";
 
-    const heading = DOM.create(
-      "h3",
-      "omni-success",
-      "Your video is ready!"
+    const title = DOM.create(
+      "div",
+      "omni-settings-title",
+      "Generated video"
     );
 
-    const details = DOM.create(
+    const meta = DOM.create(
       "p",
-      "",
-      `${metadata.resolution} · ${metadata.ratio} · ${metadata.duration} seconds`
+      "omni-security-note",
+      `${settings.resolution} · ${settings.ratio} · ${settings.duration}s`
     );
 
     const video = document.createElement("video");
     video.controls = true;
     video.playsInline = true;
-    video.preload = "metadata";
     video.src = videoUrl;
 
-    const link = DOM.create(
-      "a",
-      "",
-      "Open or download generated video ↗"
-    );
-
+    const link = document.createElement("a");
     link.href = videoUrl;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
-    link.download = "omnistudio-generation.mp4";
+    link.textContent = "Open or download generated video ↗";
 
-    result.append(heading, details, video, link);
-
-    result.scrollIntoView({
-      behavior: "smooth",
-      block: "nearest"
-    });
+    result.append(title, meta, video, link);
   }
 };
 
 /* ============================================================
-   PROJECT MANAGEMENT
+   PROJECTS MANAGER
 ============================================================ */
 
 const ProjectsManager = {
   initialize() {
-    const stored = StorageManager.get(
+    AppState.projects = StorageManager.get(
       OMNISTUDIO.storage.projects,
       []
     );
-
-    AppState.projects = Array.isArray(stored) ? stored : [];
 
     this.render();
   },
 
   save(project) {
     AppState.projects.unshift(project);
+
+    if (AppState.projects.length > 40) {
+      AppState.projects = AppState.projects.slice(0, 40);
+    }
 
     StorageManager.set(
       OMNISTUDIO.storage.projects,
@@ -667,74 +680,58 @@ const ProjectsManager = {
   },
 
   render() {
-    const section = DOM.get(".projects-section");
+    const list = DOM.get("#projectsList") || DOM.get(".projects-list");
 
-    if (!section) return;
+    if (!list) return;
 
-    let container = DOM.get(".projects-grid", section);
-
-    if (!container) {
-      container = DOM.create("div", "projects-grid");
-      const empty = DOM.get(".empty-projects", section);
-
-      if (empty) {
-        empty.replaceWith(container);
-      } else {
-        section.appendChild(container);
-      }
-    }
-
-    container.replaceChildren();
+    list.innerHTML = "";
 
     if (!AppState.projects.length) {
       const empty = DOM.create(
-        "div",
-        "empty-projects",
-        "Your creative projects will appear here."
+        "p",
+        "omni-security-note",
+        "No projects yet. Create your first idea above."
       );
 
-      container.appendChild(empty);
+      list.appendChild(empty);
       return;
     }
 
     AppState.projects.forEach(project => {
-      const card = DOM.create("article", "project-item");
+      const card = DOM.create("article", "project-card");
 
-      const title = DOM.create(
-        "h4",
+      const heading = DOM.create(
+        "strong",
         "",
-        `${project.type} Project`
+        project.type || "Project"
       );
 
-      const description = DOM.create(
+      const prompt = DOM.create(
         "p",
         "",
-        project.prompt
+        project.prompt || "No prompt"
       );
 
-      const status = DOM.create(
-        "span",
-        "project-status",
-        project.status || "Draft"
+      const meta = DOM.create(
+        "small",
+        "",
+        `${project.status || "Draft"} · ${new Date(
+          project.createdAt || Date.now()
+        ).toLocaleString()}`
       );
 
-      card.append(title, description, status);
+      card.append(heading, prompt, meta);
 
       if (project.videoUrl) {
-        const link = DOM.create(
-          "a",
-          "",
-          "View generated video"
-        );
-
+        const link = document.createElement("a");
         link.href = project.videoUrl;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-
+        link.textContent = "View generated video";
         card.appendChild(link);
       }
 
-      container.appendChild(card);
+      list.appendChild(card);
     });
   }
 };
@@ -864,15 +861,6 @@ const VideoGenerator = {
     } finally {
       AppState.isGenerating = false;
 
-      // Remove the key from the input after the request.
-      const keyInput = DOM.get("#omniFounderKey");
-
-      if (keyInput) {
-        keyInput.value = "";
-      }
-
-      AppState.founderKey = "";
-
       if (button) {
         button.disabled = false;
         button.classList.remove("omni-button-disabled");
@@ -968,7 +956,8 @@ const CreationManager = {
       return;
     }
 
-    // Other generation engines are not connected yet.
+    // Other generation engines are not connected yet — save as draft
+    // and guide the user toward the live Video Studio.
     const project = {
       id: `project_${Date.now()}`,
       type: AppState.selectedCreationType,
@@ -984,13 +973,13 @@ const CreationManager = {
     if (feedback) {
       feedback.hidden = false;
       feedback.textContent =
-        `${AppState.selectedCreationType} idea saved. ` +
-        "This generation engine is not connected yet.";
+        `${AppState.selectedCreationType} idea saved as a draft. ` +
+        "Only Video generation is live right now. Switch to Video to generate with Wan 3.0.";
     }
 
     Notifications.show(
-      "Your creative idea has been saved.",
-      "success"
+      `${AppState.selectedCreationType} is not connected yet. Draft saved. Switch to Video to generate now.`,
+      "info"
     );
   }
 };
@@ -1060,7 +1049,7 @@ const App = {
     }
 
     console.info(
-      `${OMNISTUDIO.name} v${OMNISTUDIO.version} initialized.`
+      `\( {OMNISTUDIO.name} v \){OMNISTUDIO.version} initialized.`
     );
   }
 };
